@@ -1,0 +1,4 @@
+name: invis-nicks
+version: '1.0'
+main: com.martyndew.crown.invisNicks.InvisNicks
+api-version: '1.21'
