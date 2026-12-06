@@ -1,15 +1,28 @@
 package com.martyndew.crown.invisNicks;
 
+import com.destroystokyo.paper.event.server.AsyncTabCompleteEvent;
+import com.destroystokyo.paper.event.server.PaperServerListPingEvent;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.format.TextDecorationAndState;
+import org.bukkit.Bukkit;
 import org.bukkit.Server;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.server.ServerListPingEvent;
+import org.bukkit.event.server.TabCompleteEvent;
 import org.bukkit.potion.PotionEffectType;
+
+import java.util.Iterator;
+import java.util.List;
 
 public class EventListener implements Listener {
 
@@ -42,5 +55,51 @@ public class EventListener implements Listener {
         }
     }
 
+    @EventHandler
+    public void onPotion(EntityPotionEffectEvent event) {
+        if (!(event.getEntity() instanceof Player player)) return;
+        if (event.getModifiedType() != PotionEffectType.INVISIBILITY) return;
+
+        if (event.getAction() == EntityPotionEffectEvent.Action.ADDED || event.getAction() == EntityPotionEffectEvent.Action.CHANGED) {
+            InvisNicks.hideFromTab(player);
+        } else {
+            InvisNicks.showInTab(player);
+        }
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        Player joined = event.getPlayer();
+        if (joined.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
+            event.joinMessage(Component.translatable("multiplayer.player.join", Component.text("???").decorate(TextDecoration.OBFUSCATED).color(NamedTextColor.GOLD)));
+        }
+
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (!online.equals(joined) && online.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
+                joined.unlistPlayer(online);
+            }
+        }
+    }
+
+
+    @EventHandler
+    public void onLeave(PlayerQuitEvent event) {
+        Player joined = event.getPlayer();
+        if (joined.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
+            event.quitMessage(Component.translatable("multiplayer.player.left", Component.text("???").decorate(TextDecoration.OBFUSCATED).color(NamedTextColor.GOLD)));
+        }
+    }
+
+
+    @EventHandler
+    public void onPing(PaperServerListPingEvent event) {
+        Iterator<PaperServerListPingEvent.ListedPlayerInfo> list = event.getListedPlayers().iterator();
+        while (list.hasNext()) {
+            Player player = Bukkit.getPlayer(list.next().id());
+            if (player != null && player.hasPotionEffect(PotionEffectType.INVISIBILITY)) { list.remove(); }
+        }
+    }
+
+    ///  Тут должен был быть метод чтобы убирать из автодопа но его НЕТ блять ОН НЕ РАБОТАЕТ СУКА Я РОТ ЕБАЛ.
 
 }
