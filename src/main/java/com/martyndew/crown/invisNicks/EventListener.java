@@ -1,5 +1,6 @@
 package com.martyndew.crown.invisNicks;
 
+import com.destroystokyo.paper.event.brigadier.AsyncPlayerSendCommandsEvent;
 import com.destroystokyo.paper.event.server.AsyncTabCompleteEvent;
 import com.destroystokyo.paper.event.server.PaperServerListPingEvent;
 import io.papermc.paper.event.player.AsyncChatEvent;
@@ -15,6 +16,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.server.ServerListPingEvent;
@@ -25,6 +27,11 @@ import java.util.Iterator;
 import java.util.List;
 
 public class EventListener implements Listener {
+    private final InvisNicks plugin;
+
+    public EventListener(InvisNicks plugin) {
+        this.plugin = plugin;
+    }
 
     @EventHandler
     public void OnChat(AsyncChatEvent event) {
@@ -60,24 +67,27 @@ public class EventListener implements Listener {
         if (!(event.getEntity() instanceof Player player)) return;
         if (event.getModifiedType() != PotionEffectType.INVISIBILITY) return;
 
-        if (event.getAction() == EntityPotionEffectEvent.Action.ADDED || event.getAction() == EntityPotionEffectEvent.Action.CHANGED) {
-            InvisNicks.hideFromTab(player);
-        } else {
-            InvisNicks.showInTab(player);
-        }
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (player.hasPotionEffect(PotionEffectType.INVISIBILITY) || player.getScoreboardTags().contains("InvisNicksVanish")) {
+                InvisNicks.hideFromTab(player);
+            } else {
+                InvisNicks.showInTab(player);
+            }
+            player.setPlayerProfile(player.getPlayerProfile());
+        });
     }
+
+    /// Заменить бы ??? на рандомные символы юникода ноо ладно
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player joined = event.getPlayer();
         if (joined.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
-            event.joinMessage(Component.translatable("multiplayer.player.join", Component.text("???").decorate(TextDecoration.OBFUSCATED).color(NamedTextColor.GOLD)));
+            event.joinMessage(Component.translatable("multiplayer.player.joined", Component.text("???").decorate(TextDecoration.OBFUSCATED)).color(NamedTextColor.YELLOW));
+            InvisNicks.hideFromTab(joined);
         }
-
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            if (!online.equals(joined) && online.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
-                joined.unlistPlayer(online);
-            }
+        if (joined.getScoreboardTags().contains("InvisNicksVanish")) {
+            InvisNicks.hideFromTab(joined);
         }
     }
 
@@ -86,7 +96,7 @@ public class EventListener implements Listener {
     public void onLeave(PlayerQuitEvent event) {
         Player joined = event.getPlayer();
         if (joined.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
-            event.quitMessage(Component.translatable("multiplayer.player.left", Component.text("???").decorate(TextDecoration.OBFUSCATED).color(NamedTextColor.GOLD)));
+            event.quitMessage(Component.translatable("multiplayer.player.left", Component.text("???").decorate(TextDecoration.OBFUSCATED)).color(NamedTextColor.YELLOW));
         }
     }
 
@@ -100,6 +110,9 @@ public class EventListener implements Listener {
         }
     }
 
+
     ///  Тут должен был быть метод чтобы убирать из автодопа но его НЕТ блять ОН НЕ РАБОТАЕТ СУКА Я РОТ ЕБАЛ.
+    /// UPD: InvisNicks.list() InvisNicks.unlist() InvisNicks.showInTab() InvisNicks.hideInTab()
+    /// UPD2: нет не юзать их. ^
 
 }

@@ -2,3 +2,11 @@ name: invis-nicks
 version: '1.0'
 main: com.martyndew.crown.invisNicks.InvisNicks
 api-version: '1.21'
+permissions:
+  invisnicks.bypass:
+    description: ну ты короче видишь блядей
+    default: op
+  invisnicks.mimicry:
+    description: шейпшифт
+    default: op
+depend: [packetevents]
