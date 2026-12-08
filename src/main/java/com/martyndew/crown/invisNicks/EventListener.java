@@ -82,6 +82,10 @@ public class EventListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player joined = event.getPlayer();
+        if (!joined.hasPermission("invisnicks.bypass")) {
+            for (Player target : Bukkit.getOnlinePlayers()) {
+                if (target.hasPotionEffect(PotionEffectType.INVISIBILITY) || target.getScoreboardTags().contains("InvisNicksVanish")) { joined.unlistPlayer(target); }
+        
         if (joined.hasPotionEffect(PotionEffectType.INVISIBILITY)) {
             event.joinMessage(Component.translatable("multiplayer.player.joined", Component.text("???").decorate(TextDecoration.OBFUSCATED)).color(NamedTextColor.YELLOW));
             InvisNicks.hideFromTab(joined);
